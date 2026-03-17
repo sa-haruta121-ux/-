@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>あなたにぴったりの勉強法診断</title>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --bg-color: #E3F2FD;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: var(--primary-color); text-align: center; font-size: 1.5rem; }
+        p.description { text-align: center; font-size: 0.9rem; color: #666; margin-bottom: 30px; }
+
+        .question-item {
+            background: #f8fbff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .question-item:hover { background: #eef6ff; }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        button:hover { opacity: 0.8; transform: translateY(-2px); }
+
+        #result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid var(--primary-color);
+            border-radius: 15px;
+            animation: fadeIn 0.5s;
+        }
+
+        .result-icon { font-size: 3rem; text-align: center; display: block; }
+        .result-title { font-size: 1.3rem; font-weight: bold; color: var(--primary-color); text-align: center; margin: 10px 0; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>あなたにぴったりの勉強法診断</h1>
+    <p class="description">中学生・高校生向け：5つの質問に答えて、自分に最適なスタイルを見つけよう！</p>
+
+    <div id="quiz-area">
+        <label class="question-item">
+            <input type="checkbox" class="q-check" data-type="visual">
+            <span>教科書の図やイラストに目が止まることが多い 👁️</span>
+        </label>
+        <label class="question-item">
+            <input type="checkbox" class="q-check" data-type="auditory">
+            <span>音読すると内容を覚えやすいと感じる 🎧</span>
+        </label>
+        <label class="question-item">
+            <input type="checkbox" class="q-check" data-type="experience">
+            <span>実際に手を動かしてやってみることで理解できる ✍️</span>
+        </label>
+        <label class="question-item">
+            <input type="checkbox" class="q-check" data-type="reading">
+            <span>文章を箇条書きやリストに整理するのが得意 📖</span>
+        </label>
+        <label class="question-item">
+            <input type="checkbox" class="q-check" data-type="logical">
+            <span>「なぜそうなるのか」理由がわかると納得できる 🧩</span>
+        </label>
+
+        <button onclick="calculateResult()">診断結果を見る！</button>
+    </div>
+
+    <div id="result">
+        <span class="result-icon" id="res-icon"></span>
+        <div class="result-title" id="res-name"></div>
+        <p id="res-desc"></p>
+        <div id="res-advice" style="font-size: 0.9rem; background: #f0f7ff; padding: 15px; border-radius: 10px;"></div>
+        <button onclick="location.reload()" style="background: #999; margin-top: 20px;">もう一度診断する</button>
+    </div>
+</div>
+
+<script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyiEnGc66CCOgEM_cKm35qAHYzHlZHrX-0SQ7QUslVoeMfqQi6u45AsZQNF6BBNEWHonA/exec'; // 👈 後でGASのURLに書き換えてください
+
+    const types = {
+        visual: { name: "視覚型学習者", icon: "👁️", desc: "図やグラフで理解するのが得意。カラフルなノートを作るのがおすすめ！", advice: "1.マインドマップを使おう 2.カラーペンで色分け 3.動画を活用" },
+        auditory: { name: "聴覚型学習者", icon: "🎧", desc: "聞いて理解するのが得意。音読や講義形式がおすすめ！", advice: "1.音読勉強法 2.友達に説明する 3.BGMを活用" },
+        experience: { name: "体験型学習者", icon: "✍️", desc: "実際に書いたり体を動かしたりすることで理解が深まるタイプ。", advice: "1.反復書き取り 2.実験や体験学習 3.ポモドーロ法" },
+        reading: { name: "読み書き型学習者", icon: "📖", desc: "文章を読んで整理することが得意。ノートにまとめることで理解が深まるタイプ。", advice: "1.自分の言葉でまとめ直す 2.箇条書きの活用 3.自作問題法" },
+        logical: { name: "論理型学習者", icon: "🧩", desc: "理由や仕組みから理解するのが得意。「なぜ？」を追求するタイプ。", advice: "1.徹底的に調べる 2.原理から覚える 3.解法の流れを考える" }
+    };
+
+    async function calculateResult() {
+        const scores = { visual: 0, auditory: 0, experience: 0, reading: 0, logical: 0 };
+        const checkboxes = document.querySelectorAll('.q-check');
+        
+        checkboxes.forEach(cb => {
+            if(cb.checked) scores[cb.getAttribute('data-type')]++;
+        });
+
+        // 最もスコアが高いタイプを選出（同点の場合は適宜）
+        let resultType = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+        
+        // 結果表示
+        showResult(resultType);
+        
+        // データ送信
+        await sendDataToGAS(resultType, scores);
+    }
+
+    function showResult(typeKey) {
+        const type = types[typeKey];
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('res-icon').innerText = type.icon;
+        document.getElementById('res-name').innerText = type.name;
+        document.getElementById('res-desc').innerText = type.desc;
+        document.getElementById('res-advice').innerText = "💡 おすすめ勉強法:\n" + type.advice;
+    }
+
+    async function sendDataToGAS(resultType, scores) {
+        try {
+            // 地域情報の取得（無料APIを利用）
+            const geoRes = await fetch('https://ipapi.co/json/').then(r => r.json());
+            
+            const payload = {
+                timestamp: new Date().toLocaleString('ja-JP'),
+                result: types[resultType].name,
+                scores: scores,
+                location: `${geoRes.region}, ${geoRes.city}`,
+                device: navigator.userAgent
+            };
+
+            const formData = new URLSearchParams();
+            formData.append('data', JSON.stringify(payload));
+
+            await fetch(GAS_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: formData
+            });
+            console.log("Data sent successfully");
+        } catch (e) {
+            console.error("Error sending data:", e);
+        }
+    }
+</script>
+
+</body>
+</html>
